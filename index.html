@@ -10,7 +10,7 @@
 <body class="opening">
   <section id="opening" class="star-opening" aria-label="星空开场">
     <img id="starlight" src="assets/starlight.jpg" alt="夜空中璀璨的银河与山林剪影" fetchpriority="high">
-    <div class="star-caption"><p>你眼里有星辰大海</p><span>AND ALL THE STARS LEAD ME TO YOU</span></div>
+    <div class="star-caption"><p>你眼里有星辰大海</p><button id="enter" class="star-enter" type="button" disabled aria-busy="true">轻触开启今年的生日吧</button></div>
   </section>
   <canvas id="landscape" aria-hidden="true"></canvas>
   <div class="vignette"></div>
@@ -18,12 +18,21 @@
     Nora's World <i></i> 爱您</span></header>
   <main>
     <div class="intro"><div class="eyebrow" id="eyebrow">A LITTLE SURPRISE, JUST FOR YOU</div><h1 id="title">今天，整个世界都为你亮起</h1><p id="subtitle">在这里闯下自己的一片天吧。</p></div>
-    <div class="stage" id="stage"><canvas id="particles" aria-label="由生日蛋糕变成玫瑰，再拼成合照的像素动画"></canvas><figure id="memory"><img src="assets/memory.jpg" alt="两个人在落日沙丘前的合照"><figcaption>把这一刻，存进我们的世界。</figcaption></figure><div class="ground-shadow" id="shadow"></div></div>
-    <div class="actions"><p id="hint">一年要比一年好，每一年都要有变化！</p></div>
+    <div class="stage" id="stage"><canvas id="particles" aria-label="由生日蛋糕变成玫瑰，再拼成合照的像素动画"></canvas><figure id="memory"><img src="assets/memory.jpg" alt="两个人在落日沙丘前的合照"><figcaption>把这一刻，存进我们的世界。</figcaption></figure><figure id="album" aria-label="我们的回忆相册" aria-hidden="true">
+      <div class="album-photos">
+        <img src="assets/together-1.jpg" alt="两个人一起吃香蕉的合照" decoding="async">
+        <img src="assets/together-2.jpg" alt="两个人在圣诞花环前比心的合照" decoding="async">
+        <img src="assets/together-3.jpg" alt="两个人在海边草地上的合照" decoding="async">
+        <img src="assets/together-4.jpg" alt="两个人一起吃火锅的合照" decoding="async">
+        <img src="assets/together-5.jpg" alt="两个人和猫咪在家的合照" decoding="async">
+      </div>
+      <figcaption id="album-caption" aria-live="polite"></figcaption>
+    </figure><div class="ground-shadow" id="shadow"></div></div>
+    <div class="actions"><p id="together-note" hidden></p><p id="hint">一年要比一年好，每一年都要有变化！</p></div>
     <nav class="chapters" aria-label="惊喜进度"><span class="active"><b>▧</b> Make a Wish</span><i></i><span><b>✿</b> Rose for You</span><i></i><span><b>▣</b> Capture the Moment</span></nav>
   </main>
   <footer><span>心里要装下很多很多喜欢。</span><span id="sound-label">♫ <button id="sound" aria-pressed="false" title="Snow on the Beach">开启音乐</button></span></footer>
-  <audio id="music" src="assets/snow-on-the-beach.m4a" preload="auto" autoplay></audio>
+  <audio id="music" src="assets/snow-on-the-beach.m4a" preload="auto"></audio>
   <script src="app.js"></script>
 </body>
 </html>

@@ -5,7 +5,10 @@ const a=art.getContext('2d',{willReadFrequently:true});
 const photo=new Image(); photo.src='assets/memory.jpg';
 let particles=[], mode='idle', raf=0, timer=0, width=800, height=360;
 const music=$('music'); music.volume=.55;
-let waitingForGesture=false;
+const togetherMessage='呆子要天天一起开心，有痛苦一起扛，顶不住了不要焦虑，来给我一🦶🏻( •︠ˍ•︡ )';
+const albumPhotos=[...document.querySelectorAll('#album img')];
+const albumLines=['呆子','要天天一起开心','有痛苦一起扛','顶不住了不要焦虑','来给我一🦶🏻( •︠ˍ•︡ )'];
+const albumReady=Promise.all(albumPhotos.map(img=>img.decode().catch(()=>{})));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rand=(a,b)=>a+Math.random()*(b-a), ease=t=>t*t*(3-2*t);
 function poly(points,color){a.fillStyle=color;a.beginPath();points.forEach(([x,y],i)=>i?a.lineTo(x,y):a.moveTo(x,y));a.closePath();a.fill()}
@@ -67,37 +70,64 @@ function draw(now){
 }
 function chapter(n){document.querySelectorAll('.chapters span').forEach((el,i)=>el.classList.toggle('active',i===n))}
 function copy(heading,sub,kicker){$('title').textContent=heading;$('subtitle').textContent=sub;$('eyebrow').textContent=kicker}
-function finish(){mode='finished';document.body.classList.add('finished');chapter(2);copy('生日快乐','愿你的每一天，都有我在(爱你版)','HAPPY BIRTHDAY TO YOU');$('hint').textContent='我们的故事会继续，这一刻就留在这里。';canvas.style.opacity='0';cancelAnimationFrame(raf)}
+function finish(){$('together-note').textContent=togetherMessage;$('together-note').hidden=false;mode='finished';document.body.classList.add('finished');chapter(2);copy('生日快乐','愿你的每一天，都有我在(爱你版)','HAPPY BIRTHDAY TO YOU');$('hint').textContent='我们的故事会继续，今年就留在这里。';canvas.style.opacity='0';cancelAnimationFrame(raf)}
 function play(){
  if(mode==='playing')return;
  clearTimeout(timer);cancelAnimationFrame(raf);document.body.classList.remove('finished');canvas.style.opacity='1';mode='playing';chapter(0);
  morph('cake',true);copy('先许一个小小的愿望','然后一步步实现','MAKE A WISH');$('hint').textContent='愿望准备好了，就一起出发！';
  raf=requestAnimationFrame(draw);
- if(reduced){morph('photo',true);finish();return}
+ if(reduced){startMemories();return}
  timer=setTimeout(()=>{chapter(1);copy('Happy Brithday Nora','。','A ROSE, JUST FOR YOU');morph('rose');
-  timer=setTimeout(()=>{chapter(2);copy('希望你越来越好，一切顺利','身体健康，幸福开心。','Enjoy our MEMORY');morph('photo');
-   timer=setTimeout(finish,5000);
-  },6500);
+  timer=setTimeout(startMemories,6500);
  },5500);
+}
+async function startMemories(){
+ await albumReady;
+ mode='album';chapter(2);cancelAnimationFrame(raf);
+ canvas.style.opacity='0';
+ document.body.classList.add('album-playing');
+ $('album').setAttribute('aria-hidden','false');
+ $('hint').textContent='把日常的小事，都变成我们的回忆。';
+ let index=0;
+ function show(){
+  albumPhotos.forEach((img,i)=>{img.classList.toggle('visible',i===index);img.setAttribute('aria-hidden',String(i!==index))});
+  copy(albumLines[index],'每一年，都一起走。','OUR LITTLE MOMENTS');
+  $('album-caption').textContent=albumLines[index];
+  index++;
+  timer=setTimeout(index<albumPhotos.length?show:closeAlbum,4500);
+ }
+ show();
+}
+function closeAlbum(){
+ document.body.classList.remove('album-playing');
+ $('album').setAttribute('aria-hidden','true');
+ copy('希望你越来越好，一切顺利','身体健康，幸福开心。','Enjoy our MEMORY');
+ if(reduced){morph('photo',true);finish();return}
+ mode='playing';canvas.style.opacity='1';morph('photo');
+ raf=requestAnimationFrame(draw);
+ timer=setTimeout(finish,5000);
 }
 function soundState(playing,label){
  $('sound').textContent=label|| (playing?'暂停音乐 · Snow on the Beach':'开启音乐 · Snow on the Beach');
  $('sound').setAttribute('aria-pressed',String(playing));
 }
 async function startMusic(){
- try{await music.play();waitingForGesture=false;soundState(true)}
- catch(error){waitingForGesture=error.name==='NotAllowedError';soundState(false,waitingForGesture?'轻点页面开启音乐':'音乐暂时无法播放')}
+ try{await music.play();soundState(true)}
+ catch(error){soundState(false,error.name==='NotAllowedError'?'开启音乐 · Snow on the Beach':'音乐暂时无法播放')}
 }
-$('sound').onclick=()=>{if(music.paused)startMusic();else {waitingForGesture=false;music.pause();soundState(false)}};
+$('sound').onclick=()=>{if(music.paused)startMusic();else {music.pause();soundState(false)}};
 music.addEventListener('ended',()=>soundState(false,'音乐已结束 · Snow on the Beach'));
 music.addEventListener('error',()=>soundState(false,'音乐待添加 · Snow on the Beach'));
-// Attempt playback immediately on every refresh, independently of image loading.
-startMusic();
-function unlockMusic(event){
- if(waitingForGesture && !event.target.closest?.('#sound'))startMusic();
-}
-document.addEventListener('pointerdown',unlockMusic);
-document.addEventListener('keydown',unlockMusic);
+// Call play() directly inside the click gesture so mobile browsers allow sound.
+$('enter').onclick=()=>{
+ if(mode!=='opening')return;
+ $('enter').disabled=true;
+ startMusic();
+ document.body.classList.remove('opening');
+ $('opening').classList.add('leaving');
+ play();
+ setTimeout(()=>{$('opening').hidden=true},reduced?0:1200);
+};
 function landscape(){
  const c=$('landscape'),dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;c.width=w*dpr;c.height=h*dpr;const b=c.getContext('2d');b.scale(dpr,dpr);
  const sky=b.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#101c2c');sky.addColorStop(.65,'#20373b');sky.addColorStop(1,'#415545');b.fillStyle=sky;b.fillRect(0,0,w,h);
@@ -116,11 +146,7 @@ async function begin(){
  try{await $('starlight').decode()}catch{/* Keep the opening caption on the night sky if its image fails. */}
  targets={cake:points('cake'),rose:points('rose'),photo:points('photo')};
  mode='opening';
- timer=setTimeout(()=>{
-  document.body.classList.remove('opening');
-  $('opening').classList.add('leaving');
-  play();
-  setTimeout(()=>{$('opening').hidden=true},reduced?0:1200);
- },5000);
+ $('enter').disabled=false;
+ $('enter').setAttribute('aria-busy','false');
 }
 begin();

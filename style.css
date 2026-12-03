@@ -14,3 +14,21 @@ body.opening footer>span:first-child{visibility:hidden}
 body.opening footer{position:fixed;bottom:0;left:0;width:100%;z-index:11}
 @media(max-width:600px){.star-caption{bottom:22%}.star-caption span{font-size:9px;letter-spacing:1.5px}}
 @media(prefers-reduced-motion:reduce){.star-opening{transition:none}}
+
+.star-enter{display:block;margin:0 auto;padding:14px 22px;border:1px solid #d8e6f15c;background:#0b1c2b66;color:#f1e7d3;font:400 16px "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:3px;cursor:pointer;backdrop-filter:blur(8px);transition:background .2s,border-color .2s}
+.star-enter:hover{background:#18374b99;border-color:#e9dab9}.star-enter:disabled{opacity:.6;cursor:wait}
+body.opening footer{visibility:hidden}
+@media(max-width:600px){.star-enter{font-size:14px;letter-spacing:2px}}
+
+/* Five memories, shown in full so portrait and landscape photos keep their framing. */
+#album{position:absolute;inset:12px 20px 20px;margin:0;z-index:4;opacity:0;visibility:hidden;background:#f5e8c9;padding:8px;box-shadow:0 0 0 3px #332d25,0 14px 50px #0006;transition:opacity .7s,visibility .7s}
+.album-photos{position:relative;height:calc(100% - 40px);background:#141c22;overflow:hidden}
+.album-photos img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .8s}
+.album-photos img.visible{opacity:1}
+#album-caption{display:flex;align-items:center;justify-content:center;min-height:40px;padding:6px;font-size:14px;letter-spacing:1px;color:#65533d;line-height:1.5}
+body.album-playing #album{opacity:1;visibility:visible}body.album-playing #shadow{opacity:0}
+body.album-playing h1{font-size:clamp(22px,3vw,38px);letter-spacing:2px}
+body.finished #together-note{max-width:650px;margin:20px auto 0;padding:0 22px;font-size:14px;line-height:1.9;color:#d8d9bc}
+@media(min-width:700px){#album{left:90px;right:90px}}
+@media(max-width:600px){#album{inset:12px 24px 20px}body.album-playing .intro{min-height:142px}body.finished #together-note{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#album,.album-photos img{transition:none}}
