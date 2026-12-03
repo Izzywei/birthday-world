@@ -78,7 +78,7 @@ function play(){
  raf=requestAnimationFrame(draw);
  if(reduced){startMemories();return}
  timer=setTimeout(()=>{chapter(1);copy('Happy Brithday Nora','。','A ROSE, JUST FOR YOU');morph('rose');
-  timer=setTimeout(startMemories,6500);
+  timer=setTimeout(startMemories,3500);
  },5500);
 }
 async function startMemories(){
