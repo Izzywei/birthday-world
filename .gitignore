@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+# The website uses the copy in assets/.
+/snow on the beach.m4a
